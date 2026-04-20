@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page-1: #4b0082; 
+            --bg-page-2: #2e004f;
+            --romantic-font: 'Playfair Display', serif; font-style: italic;
+            --main-font: 'Georgia', serif;
+            --text-color: #ffffff;
+            
+            --desktop-font-size: 2.2rem;
+            --mobile-font-size: 1.6rem;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            color: var(--text-color);
+            background-color: var(--bg-page-1);
+        }
+
+        .section {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        #page-1 {
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            transition: opacity 1s ease-in-out;
+        }
+
+        #page-1 h1 { 
+            font-family: var(--main-font);
+            font-size: clamp(1.8rem, 8vw, 3.5rem); 
+            margin-bottom: 30px; 
+            max-width: 90%;
+            line-height: 1.2;
+        }
+
+        #passInput {
+            padding: 12px;
+            width: 80%;
+            max-width: 300px;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            border-radius: 8px;
+            border: 2px solid white;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-align: center;
+            outline: none;
+        }
+
+        #page-2 {
+            display: none;
+            opacity: 0;
+            background-color: var(--bg-page-2);
+            /* Added 60vh bottom padding so the last lines can scroll up to the middle of the screen */
+            padding: 10vh 10% 60vh 10%; 
+            align-items: center;
+            transition: opacity 1s;
+        }
+
+        #text-container {
+            width: 100%;
+            max-width: 800px;
+            font-family: var(--romantic-font);
+            font-size: var(--desktop-font-size);
+            line-height: 1.8;
+            text-align: left;
+        }
+
+        .message-paragraph {
+            margin-bottom: 2rem;
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            #page-2 {
+                padding: 10vh 8% 60vh 8%;
+                align-items: flex-start;
+            }
+            #text-container {
+                font-size: var(--mobile-font-size);
+            }
+        }
+
+        .letter { opacity: 0; transition: opacity 0.1s; }
+        .visible { opacity: 1; }
+        .hidden { opacity: 0; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <div id="page-1" class="section">
+        <h1>Enter password to continue</h1>
+        <input type="text" id="passInput" placeholder="TYPE HERE..." autocomplete="off">
+    </div>
+
+    <div id="page-2" class="section">
+        <div id="text-container"></div>
+    </div>
+
+    <audio id="bgMusic" src="place_holder_song.mp3" preload="auto" loop></audio>
+
+    <script>
+        const revealSpeed = 60; 
+        
+        const myText = `Soooo,
+Atlast lemme say my thing. Ahh I know bohot kuch hua hai, and bohot kuch hoga. But always know I'm with you ywrr. Still remember 2 December, the day I saw you again, us din no socha tha cheeze yaha takk aa jaengi. And uske baad jo kuch bhi hua, wo tere saath saath mere liye bhi bohot sad tha. But the day I saw you crying aur itna sed, itna depressed; was the day I realised ki bahar se kitni bhi mastikhor ho, andar se ho to yawrr awp bhi ek bawchi hi, that was the day I promised ki like cheeze kaise bhi phase me jae, I'LL ALWAYS BE THERE WITH YOU. Well I always wished to be liked by you the same way I do, the way I want you, but, ahhhh. Lekin Still, I'll always be with you, NOW AND FOREVER. Maybe I'm not that good looking, not that way that you want, not even 6ft. But the way I adore you, I promise no one else can NEVER. Happy Birthday ywrrrrrrr. Always With Youuu`;
+
+        const input = document.getElementById('passInput');
+        const page1 = document.getElementById('page-1');
+        const page2 = document.getElementById('page-2');
+        const music = document.getElementById('bgMusic');
+        const container = document.getElementById('text-container');
+        const correctPass = "KHTIP";
+
+        input.addEventListener('input', () => {
+            input.value = input.value.toUpperCase();
+            if (input.value === correctPass) {
+                transitionToPage2();
+            }
+        });
+
+        function transitionToPage2() {
+            page1.classList.add('hidden');
+            setTimeout(() => {
+                page1.style.display = 'none';
+                page2.style.display = 'flex';
+                document.body.style.backgroundColor = "var(--bg-page-2)";
+                setTimeout(() => { page2.style.opacity = '1'; }, 50);
+                
+                music.play().catch(() => console.log("Music interaction needed"));
+                startTypewriter();
+            }, 1000);
+        }
+
+        function startTypewriter() {
+            const paragraphs = myText.split('\n\n');
+            let globalCharIndex = 0;
+
+            paragraphs.forEach((pText) => {
+                const p = document.createElement('div');
+                p.classList.add('message-paragraph');
+                container.appendChild(p);
+
+                const chars = pText.split("");
+                chars.forEach((char) => {
+                    const span = document.createElement('span');
+                    span.textContent = char;
+                    span.classList.add('letter');
+                    p.appendChild(span);
+
+                    setTimeout(() => {
+                        span.classList.add('visible');
+                        // Use scrollIntoView with 'block: center' to keep the revealing text in the middle/bottom area
+                        span.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }, revealSpeed * globalCharIndex);
+                    
+                    globalCharIndex++;
+                });
+                
+                globalCharIndex += 5; 
+            });
+        }
+    </script>
+</body>
+</html>
